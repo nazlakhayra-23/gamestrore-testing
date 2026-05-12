@@ -16,26 +16,32 @@ class Library extends BaseController
 
     public function index()
     {
+        // ambil user login
         $userId = session()->get('user_id');
 
+        // kalau belum login, redirect aman
+        if (!$userId) {
+            return redirect()->to('/login');
+        }
+
+        // query library user
         $games = $this->userGameModel
-    ->select('
-        games.id,
-        games.title,
-        games.cover_image,
-        games.game_file,
-        games.size,
-        categories.name as category
-    ')
-    ->join('games', 'games.id = user_games.game_id')
-    ->join('categories', 'categories.id = games.category_id', 'left')
-    ->where('user_games.user_id', $userId)
-    ->orderBy('user_games.acquired_at', 'DESC')
-    ->findAll();
+            ->select('
+                games.id,
+                games.title,
+                games.cover_image,
+                games.game_file,
+                categories.name as category
+            ')
+            ->join('games', 'games.id = user_games.game_id')
+            ->join('categories', 'categories.id = games.category_id', 'left')
+            ->where('user_games.user_id', $userId)
+            ->orderBy('user_games.acquired_at', 'DESC')
+            ->findAll();
 
         return view('User/library', [
-    'games' => $games,
-    'activePage' => 'library'
-]);
+            'games' => $games,
+            'activePage' => 'library'
+        ]);
     }
 }
